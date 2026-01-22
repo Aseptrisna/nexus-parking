@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Parking Systems</title>
+    <!-- Menggunakan Font Google untuk tampilan modern -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Icon library (FontAwesome CDN ringan) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Library QR Code Generator -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Library Chart.js untuk Statistik -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* --- STYLES.CSS --- */
+        :root {
+            /* Professional Slate & Emerald Palette */
+            --primary: #10b981;      /* Emerald 500 */
+            --primary-dark: #059669; /* Emerald 600 */
+            --primary-light: #d1fae5;
+            
+            --accent: #6366f1;       /* Indigo 500 (for subtle accents) */
+            
+            --bg-body: #f8fafc;      /* Slate 50 */
+            --bg-sidebar: #0f172a;   /* Slate 900 */
+            --bg-card: #ffffff;
+            
+            --text-main: #1e293b;    /* Slate 800 */
+            --text-muted: #64748b;   /* Slate 500 */
+            --text-light: #f1f5f9;   /* Slate 100 */
+            
+            --border: #e2e8f0;       /* Slate 200 */
+            
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --radius: 12px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            font-size: 0.95rem;
+        }
+
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+        .w-full { width: 100%; }
+        .text-center { text-align: center; }
+        .text-end { text-align: right; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .p-4 { padding: 1rem; }
+        .p-6 { padding: 1.5rem; }
+        .text-sm { font-size: 0.875rem; }
+        .text-xs { font-size: 0.75rem; }
+        .font-bold { font-weight: 700; }
+        .font-semibold { font-weight: 600; }
+        .text-primary { color: var(--primary-dark); }
+        .text-danger { color: var(--danger); }
+        .text-muted { color: var(--text-muted); }
+
+        /* --- LOGIN PAGE --- */
+        #login-screen {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-sidebar);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.15) 0px, transparent 50%);
+            position: relative;
+        }
+        
+        #login-screen::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .login-card {
+            background: rgba(255, 255, 255, 1);
+            padding: 3rem;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .login-logo {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1.5rem;
+        }
+
+        .login-card h1 { 
+            margin-bottom: 0.5rem; 
+            color: var(--text-main); 
+            font-weight: 800;
+            font-size: 1.75rem;
+            letter-spacing: -0.5px;
+        }
+        
+        /* --- FORMS & INPUTS --- */
+        .form-group { margin-bottom: 1.25rem; text-align: left; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.85rem; color: var(--text-main); }
+        
+        input, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background-color: #fff;
+            color: var(--text-main);
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+        
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0.75rem 1.5rem;
+            background-color: var(--bg-sidebar); 
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            width: 100%;
+            gap: 0.5rem;
+        }
+        .btn:hover { background-color: #1e293b; transform: translateY(-1px); }
+        .btn-primary { background-color: var(--primary); }
+        .btn-primary:hover { background-color: var(--primary-dark); }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background: var(--bg-body); border-color: var(--text-muted); }
+        .btn-danger { background-color: var(--danger); }
+        
+        /* Stats Toggle Buttons */
+        .stats-controls {
+            display: flex;
+            background: #f1f5f9;
+            padding: 4px;
+            border-radius: 8px;
+            width: fit-content;
+            margin-bottom: 1rem;
+        }
+        .stats-btn {
+            padding: 6px 16px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        .stats-btn.active {
+            background: white;
+            color: var(--primary-dark);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        /* --- DASHBOARD LAYOUT --- */
+        #dashboard-container { display: flex; height: 100vh; }
+
+        /* Sidebar */
+        #sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-sidebar);
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+            z-index: 50;
+        }
+
+        .sidebar-header {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 1.5rem;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: white;
+            letter-spacing: -0.5px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .sidebar-header i { color: var(--primary); }
+
+        .sidebar-menu { padding: 1.5rem 1rem; flex: 1; }
+
+        .menu-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            padding-left: 0.75rem;
+            font-weight: 700;
+        }
+
+        .menu-item {
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            color: #94a3b8;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 8px;
+            margin-bottom: 0.25rem;
+            font-weight: 500;
+        }
+        .menu-item:hover { background-color: rgba(255,255,255,0.05); color: white; }
+        .menu-item.active { background-color: var(--primary); color: white; font-weight: 600; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+        .menu-item i { margin-right: 0.75rem; width: 20px; text-align: center; }
+
+        .sidebar-footer { padding: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05); background-color: rgba(0,0,0,0.2); }
+
+        /* Main Content */
+        #main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Topbar */
+        #topbar {
+            height: var(--header-height);
+            background-color: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            z-index: 40;
+        }
+
+        .topbar-title { font-size: 1.25rem; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; }
+        .status-badge {
+            padding: 0.35rem 1rem;
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .pulse {
+            width: 8px; height: 8px; background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse-green 2s infinite;
+        }
+        @keyframes pulse-green {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        #mobile-menu-toggle { display: none; background: none; border: none; font-size: 1.25rem; cursor: pointer; color: var(--text-main); }
+
+        /* Scrollable Content */
+        #content-area { flex: 1; overflow-y: auto; padding: 2rem; background: var(--bg-body); }
+
+        /* Dashboard & Grids */
+        .grid-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .grid-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            transition: box-shadow 0.2s;
+        }
+        .card:hover { box-shadow: var(--shadow-md); }
+
+        .stat-card { position: relative; overflow: hidden; display: flex; flex-direction: column; }
+        .stat-card h3 { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; }
+        .stat-card .value { font-size: 2rem; font-weight: 800; color: var(--text-main); letter-spacing: -1px; }
+        .stat-card .icon-bg { position: absolute; right: -10px; bottom: -10px; font-size: 5rem; opacity: 0.05; color: var(--text-main); transform: rotate(-15deg); }
+
+        /* --- CAMERA UI --- */
+        .camera-wrapper {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: #000;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 1.5rem;
+        }
+        .camera-container { width: 100%; height: 280px; position: relative; }
+        video.camera-feed { width: 100%; height: 100%; object-fit: cover; opacity: 0.8; }
+        
+        .scan-overlay { position: absolute; inset: 0; border: 2px solid rgba(16, 185, 129, 0.3); margin: 10px; border-radius: 4px; pointer-events: none; }
+        .scan-line { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--success); box-shadow: 0 0 10px var(--success); animation: scanning 2.5s infinite linear; }
+        .camera-header { position: absolute; top: 20px; left: 20px; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); color: var(--success); padding: 4px 10px; border-radius: 4px; font-size: 0.75rem; font-family: 'Courier New', monospace; font-weight: bold; display: flex; align-items: center; gap: 6px; border-left: 3px solid var(--success); }
+        .rec-dot { width: 8px; height: 8px; background: red; border-radius: 50%; animation: blink 1s infinite; }
+        .camera-btn-overlay { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 20; }
+        .scan-success-flash { animation: flash-success 0.5s ease-out; }
+
+        @keyframes flash-success { 0% { box-shadow: inset 0 0 0 10px var(--success); } 100% { box-shadow: inset 0 0 0 0 transparent; } }
+        @keyframes blink { 50% { opacity: 0; } }
+        @keyframes scanning { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(260px); opacity: 0; } }
+
+        /* --- TABLES --- */
+        .table-container { background: white; border-radius: var(--radius); box-shadow: var(--shadow-sm); border: 1px solid var(--border); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        thead { background-color: #f8fafc; border-bottom: 1px solid var(--border); }
+        th { padding: 1rem 1.5rem; text-align: left; font-weight: 600; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        td { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); color: var(--text-main); font-size: 0.9rem; }
+        tr:hover { background-color: #f8fafc; }
+        .badge { padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .badge-in { background-color: #ecfdf5; color: #047857; border: 1px solid #d1fae5; }
+        .badge-out { background-color: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+
+        /* --- MODAL --- */
+        #modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal { background: white; width: 90%; max-width: 420px; border-radius: 16px; padding: 0; box-shadow: var(--shadow-lg); position: relative; overflow: hidden; }
+        .modal-header { background: var(--bg-body); padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .modal-body { padding: 2rem 1.5rem; text-align: center; }
+        .modal-footer { padding: 1rem 1.5rem; background: var(--bg-body); border-top: 1px solid var(--border); }
+        .modal-close { cursor: pointer; font-size: 1.25rem; color: var(--text-muted); transition: color 0.2s; }
+        .modal-close:hover { color: var(--danger); }
+        #qrcode { display: flex; justify-content: center; align-items: center; margin: 1.5rem auto; padding: 10px; background: white; border: 1px solid var(--border); border-radius: 8px; width: fit-content; }
+
+        /* --- TOAST --- */
+        #toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 2000; display: flex; flex-direction: column; gap: 0.75rem; }
+        .toast { background: white; color: var(--text-main); padding: 1rem 1.25rem; border-radius: 8px; box-shadow: var(--shadow-lg); border-left: 4px solid var(--primary); animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); min-width: 300px; display: flex; align-items: center; justify-content: space-between; font-weight: 500; }
+        .toast.error { border-left-color: var(--danger); }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        @media (max-width: 768px) {
+            #sidebar { position: fixed; height: 100%; transform: translateX(-100%); box-shadow: var(--shadow-lg); }
+            #sidebar.open { transform: translateX(0); }
+            #mobile-menu-toggle { display: block; }
+            .grid-dashboard, .grid-split { grid-template-columns: 1fr; }
+            .login-card { width: 90%; padding: 2rem; }
+            #content-area { padding: 1rem; }
+            #topbar { padding: 0 1rem; }
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #modal-overlay, #modal-overlay * { visibility: visible; }
+            #modal-overlay { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: white; display: block !important; padding: 0; }
+            .modal { box-shadow: none; border: 1px solid #000; width: 100%; max-width: 100%; position: absolute; left: 0; top: 0; border-radius: 0; }
+            .modal-close, .btn, .no-print, .modal-footer { display: none !important; }
+            .modal-body { padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="login-logo"><i class="fa-solid fa-square-parking"></i></div>
+            <h1>Nexus Parking</h1>
+            <p class="text-muted mb-4">Intelligent Parking Solutions</p>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="role-select">Pilih Hak Akses</label>
+                    <div style="position: relative;">
+                        <select id="role-select" required>
+                            <option value="" disabled selected>-- Pilih Role --</option>
+                            <option value="admin">Administrator (Pusat)</option>
+                            <option value="gate_in">Gate In (Pos Masuk)</option>
+                            <option value="gate_out">Gate Out (Pos Keluar)</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; font-size: 0.8rem;"></i>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="padding: 1rem;">Masuk Dashboard <i class="fa-solid fa-arrow-right"></i></button>
+            </form>
+            <div style="margin-top: 2rem; font-size: 0.8rem; color: var(--text-muted);">&copy; 2026 Nexus Parking Systems</div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD CONTAINER -->
+    <div id="dashboard-container" class="hidden">
+        <nav id="sidebar">
+            <div class="sidebar-header"><i class="fa-solid fa-square-parking" style="margin-right: 12px; font-size: 1.5rem;"></i> NexusPark</div>
+            <div class="sidebar-menu">
+                <div class="menu-label">Main Menu</div>
+                <div id="menu-placeholder"></div>
+            </div>
+            <div class="sidebar-footer">
+                <div class="flex items-center gap-2 mb-4">
+                    <div style="width: 32px; height: 32px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white;"><i class="fa-solid fa-user"></i></div>
+                    <div>
+                        <div class="text-xs text-muted" style="color: #94a3b8;">Logged as</div>
+                        <div id="current-user-role" class="text-sm font-semibold text-light">Guest</div>
+                    </div>
+                </div>
+                <button id="logout-btn" class="btn btn-outline w-full text-xs" style="border-color: rgba(255,255,255,0.2); color: #cbd5e1;"><i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar Sistem</button>
+            </div>
+        </nav>
+
+        <main id="main-content">
+            <header id="topbar">
+                <div class="flex items-center">
+                    <button id="mobile-menu-toggle" class="mr-4"><i class="fa-solid fa-bars"></i></button>
+                    <h2 class="topbar-title" id="page-title">Dashboard</h2>
+                </div>
+                <div class="status-badge"><div class="pulse"></div> SYSTEM ONLINE</div>
+            </header>
+
+            <div id="content-area">
+                
+                <!-- VIEW: ADMIN DASHBOARD -->
+                <div id="view-admin" class="view-section hidden">
+                    <!-- Realtime Cards -->
+                    <div class="grid-dashboard">
+                        <div class="card stat-card">
+                            <h3>Slot Terisi</h3>
+                            <div class="value" id="stat-occupied">0</div>
+                            <small class="text-muted">Dari <span id="stat-total-slots" class="font-bold">0</span> total kapasitas</small>
+                            <i class="fa-solid fa-car icon-bg"></i>
+                        </div>
+                        <div class="card stat-card">
+                            <h3>Masuk Hari Ini</h3>
+                            <div class="value" id="stat-in-today">0</div>
+                            <small class="text-success" style="color: var(--success);"><i class="fa-solid fa-arrow-up"></i> Kendaraan</small>
+                            <i class="fa-solid fa-ticket icon-bg"></i>
+                        </div>
+                        <div class="card stat-card">
+                            <h3>Keluar Hari Ini</h3>
+                            <div class="value" id="stat-out-today">0</div>
+                            <small class="text-muted">Selesai Parkir</small>
+                            <i class="fa-solid fa-flag-checkered icon-bg"></i>
+                        </div>
+                        <div class="card stat-card">
+                            <h3>Pendapatan</h3>
+                            <div class="value text-primary" id="stat-revenue">Rp 0</div>
+                            <small class="text-muted">Total hari ini</small>
+                            <i class="fa-solid fa-wallet icon-bg"></i>
+                        </div>
+                    </div>
+
+                    <!-- STATISTICS SECTION (New) -->
+                    <div class="grid-dashboard" style="grid-template-columns: 2fr 1fr;">
+                        <div class="card">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="font-bold text-lg"><i class="fa-solid fa-chart-line"></i> Grafik Pendapatan & Trafik</h3>
+                                <div class="stats-controls">
+                                    <button class="stats-btn active" onclick="updateChart('daily', this)">Harian</button>
+                                    <button class="stats-btn" onclick="updateChart('monthly', this)">Bulanan</button>
+                                    <button class="stats-btn" onclick="updateChart('yearly', this)">Tahunan</button>
+                                </div>
+                            </div>
+                            <div style="height: 300px; width: 100%;">
+                                <canvas id="revenueChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card bg-white">
+                            <h3 class="font-bold text-lg mb-4">Ringkasan Statistik</h3>
+                            <div class="flex flex-col gap-4">
+                                <div class="p-4 rounded-lg border" style="background: #f8fafc;">
+                                    <small class="text-muted block mb-1">Total Pendapatan (Periode Ini)</small>
+                                    <div class="text-xl font-bold text-primary" id="period-revenue">Rp 0</div>
+                                </div>
+                                <div class="p-4 rounded-lg border" style="background: #f8fafc;">
+                                    <small class="text-muted block mb-1">Kendaraan Keluar</small>
+                                    <div class="text-xl font-bold text-main" id="period-count">0</div>
+                                </div>
+                                <div class="p-4 rounded-lg border" style="background: #f8fafc;">
+                                    <small class="text-muted block mb-1">Rata-rata Transaksi</small>
+                                    <div class="text-xl font-bold text-warning" id="period-avg">Rp 0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="flex justify-between items-center mb-6 border-b pb-4" style="border-color: var(--border);">
+                            <div>
+                                <h3 class="font-bold text-lg">Pengaturan Tarif & Slot</h3>
+                                <p class="text-sm text-muted">Sesuaikan parameter sistem parkir</p>
+                            </div>
+                            <div style="background: var(--primary-light); width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--primary-dark);">
+                                <i class="fa-solid fa-sliders"></i>
+                            </div>
+                        </div>
+                        
+                        <form id="settings-form">
+                            <div class="grid-dashboard" style="margin-bottom: 0;">
+                                <div>
+                                    <h4 class="text-sm font-bold text-muted mb-4 uppercase">Kapasitas & Waktu</h4>
+                                    <div class="form-group">
+                                        <label>Total Kapasitas Slot</label>
+                                        <input type="number" id="set-total-slots" min="1" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Grace Period (Menit Gratis)</label>
+                                        <input type="number" id="set-grace-period" min="0" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Batas Maksimal Tarif Harian (Rp)</label>
+                                        <input type="number" id="set-max-fee" min="0">
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-muted mb-4 uppercase">Skema Tarif</h4>
+                                    <div class="form-group">
+                                        <label>Tarif Jam Pertama (Rp)</label>
+                                        <input type="number" id="set-first-hour" min="0" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Tarif Per Jam Berikutnya (Rp)</label>
+                                        <input type="number" id="set-next-hour" min="0" required>
+                                    </div>
+                                    <div class="form-group mt-4">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fa-solid fa-save"></i> Simpan Perubahan
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                     </div>
+                </div>
+
+                <!-- VIEW: GATE IN -->
+                <div id="view-gate-in" class="view-section hidden">
+                    <div class="grid-split">
+                        <!-- CAMERA UI (Left Side) -->
+                        <div style="width: 100%;">
+                            <div class="camera-wrapper" style="height: 100%; min-height: 400px; margin-bottom: 0;">
+                                <div class="camera-container" style="height: 100%;">
+                                    <video id="camera-in" class="camera-feed" autoplay playsinline muted style="height: 100%; object-fit: cover;"></video>
+                                    <div class="camera-header"><div class="rec-dot"></div> CAM-01 [GATE IN]</div>
+                                    <div class="scan-overlay"><div class="scan-line"></div></div>
+                                    <div class="camera-btn-overlay">
+                                        <button type="button" class="btn btn-primary" onclick="simulateDetection('in')">
+                                            <i class="fa-solid fa-camera-retro"></i> Scan Plat Otomatis
+                                        </button>
+                                    </div>
+                                    <div style="position: absolute; bottom: 10px; right: 10px; color: var(--success); font-family: monospace; font-size: 0.7rem; background: rgba(0,0,0,0.5); padding: 2px 6px;">AI DETECTION ACTIVE</div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- FORM UI (Right Side) -->
+                        <div class="card" style="width: 100%;">
+                            <div class="flex justify-between items-center mb-4">
+                                <h2 class="font-bold text-lg">Input Kendaraan Masuk</h2>
+                                <div class="badge" style="background: var(--bg-body); color: var(--text-muted);"><i class="fa-solid fa-clock"></i> <span id="clock-in">--:--</span></div>
+                            </div>
+                            <div class="p-4 mb-4" style="background: var(--primary-light); border: 1px solid #6ee7b7; border-radius: 8px; text-align: center;">
+                                <small class="text-primary font-bold uppercase tracking-wide">Slot Tersedia</small>
+                                <div style="font-size: 2.5rem; font-weight: 800; color: var(--primary-dark); line-height: 1;"><span id="gate-in-available">0</span></div>
+                            </div>
+                            <form id="gate-in-form">
+                                <div class="form-group">
+                                    <label>Nomor Polisi (Plat)</label>
+                                    <input type="text" id="in-plate" placeholder="B 1234 XXX" style="font-size: 1.5rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; text-align: center; border: 2px solid var(--border);" required autocomplete="off">
+                                </div>
+                                <div class="form-group">
+                                    <label>Jenis Kendaraan</label>
+                                    <select id="in-type">
+                                        <option value="Mobil">Mobil (Roda 4)</option>
+                                        <option value="Motor">Motor (Roda 2)</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary" id="btn-print-ticket" style="height: 56px; font-size: 1.1rem; box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4);"><i class="fa-solid fa-print"></i> CETAK TIKET & BUKA GATE</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: GATE OUT -->
+                <div id="view-gate-out" class="view-section hidden">
+                    <div class="grid-dashboard" style="grid-template-columns: 1fr 380px;">
+                        <div class="flex flex-col gap-4">
+                            <div class="card">
+                                <h3 class="font-bold mb-4">Cari Kendaraan Keluar</h3>
+                                <div class="flex gap-2">
+                                    <input type="text" id="out-search-input" placeholder="Ketik Plat Nomor atau Scan Ticket ID..." style="font-size: 1.1rem;">
+                                    <button id="btn-search" class="btn btn-primary" style="width: auto; padding: 0 2rem;"><i class="fa-solid fa-search"></i></button>
+                                </div>
+                            </div>
+                            <div id="out-result-panel" class="hidden">
+                                <div class="card" style="border: 2px solid var(--primary); background: #f0fdf4;">
+                                    <div class="flex justify-between items-start mb-6 border-b pb-4" style="border-color: rgba(0,0,0,0.05);">
+                                        <div>
+                                            <small class="text-muted font-bold uppercase">Ticket ID</small>
+                                            <div class="font-bold text-primary font-mono text-lg" id="out-ticket-id">-</div>
+                                        </div>
+                                        <div class="text-end">
+                                            <div class="badge badge-in mb-1">Status: PARKIR</div>
+                                            <div class="font-bold text-2xl" id="out-plate">-</div>
+                                        </div>
+                                    </div>
+                                    <div class="bg-white p-4 rounded-lg border mb-4">
+                                        <div class="receipt-row"><span class="text-muted">Waktu Masuk</span><span id="out-time-in" class="font-mono">-</span></div>
+                                        <div class="receipt-row"><span class="text-muted">Waktu Keluar</span><span id="out-time-out" class="font-bold font-mono">-</span></div>
+                                        <div class="receipt-row mt-2 pt-2 border-t"><span class="text-muted">Durasi Parkir</span><span id="out-duration" class="font-bold text-main">-</span></div>
+                                    </div>
+                                    <div class="flex justify-between items-center mb-6"><span class="text-lg font-bold">Total Tagihan</span><span id="out-total" class="text-3xl font-bold text-primary">-</span></div>
+                                    <span id="out-cost-base" class="hidden"></span>
+                                    <button id="btn-process-checkout" class="btn btn-primary w-full" style="height: 60px; font-size: 1.2rem; background: var(--text-main);"><i class="fa-solid fa-cash-register"></i> TERIMA PEMBAYARAN</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-4">
+                             <div class="camera-wrapper" style="margin: 0; height: 240px;">
+                                <div class="camera-container" style="height: 100%;">
+                                    <video id="camera-out" class="camera-feed" autoplay playsinline muted></video>
+                                    <div class="camera-header" style="border-left-color: var(--warning); color: var(--warning);"><div class="rec-dot" style="background: var(--warning);"></div> CAM-02 [GATE OUT]</div>
+                                    <div class="scan-overlay" style="border-color: rgba(245, 158, 11, 0.3);"><div class="scan-line" style="background: var(--warning); box-shadow: 0 0 10px var(--warning);"></div></div>
+                                    <div class="camera-btn-overlay">
+                                        <button type="button" class="btn btn-sm btn-warning" style="background: var(--warning); color: black;" onclick="simulateDetection('out')">
+                                            <i class="fa-solid fa-camera-retro"></i> Scan Plat Keluar
+                                        </button>
+                                    </div>
+                                    <div class="scan-overlay" style="border: none;"><div style="position: absolute; bottom: 0; left: 0; width: 100%; text-align: center; color: var(--warning); font-weight: bold; background: rgba(0,0,0,0.7); padding: 5px;">SCANNING LICENSE PLATE</div></div>
+                                </div>
+                            </div>
+                            <div class="card bg-white">
+                                <h4 class="text-sm font-bold text-muted uppercase mb-3">Gate Status</h4>
+                                <div class="flex items-center gap-3"><div style="width: 12px; height: 12px; background: var(--danger); border-radius: 50%;"></div><span class="font-bold text-main">Palang Tertutup</span></div>
+                                <div class="mt-4 pt-4 border-t text-xs text-muted">Menunggu pembayaran dikonfirmasi untuk membuka palang otomatis.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: HISTORY -->
+                <div id="view-history" class="view-section hidden">
+                    <div class="card mb-6">
+                        <div class="flex justify-between items-center flex-wrap gap-4">
+                            <h3 class="font-bold text-lg">Riwayat Transaksi</h3>
+                            <div class="flex gap-2">
+                                <input type="text" id="history-search" placeholder="Cari Plat / Ticket ID..." style="width: 250px;">
+                                <select id="history-filter" style="width: 150px;">
+                                    <option value="all">Semua Status</option>
+                                    <option value="IN">Masih Parkir</option>
+                                    <option value="OUT">Sudah Keluar</option>
+                                </select>
+                                <button class="btn btn-outline" style="width: auto;" onclick="renderHistory()"><i class="fa-solid fa-rotate-right"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr><th>Ticket ID</th><th>Plat Nomor</th><th>Jenis</th><th>Masuk</th><th>Keluar</th><th>Durasi</th><th>Biaya</th><th>Status</th><th>Aksi</th></tr>
+                            </thead>
+                            <tbody id="history-table-body"></tbody>
+                        </table>
+                        <div class="p-6 text-center text-muted" id="history-empty"><i class="fa-solid fa-inbox fa-3x mb-3" style="opacity: 0.2;"></i><p>Belum ada data transaksi ditemukan.</p></div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL (Ticket/Receipt) -->
+    <div id="modal-overlay">
+        <div class="modal">
+            <div class="modal-header"><h3 class="font-bold">Info Tiket</h3><span class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></span></div>
+            <div id="modal-content" class="modal-body"></div>
+            <div class="modal-footer no-print"><button class="btn btn-outline" onclick="closeModal()">Tutup</button></div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container"></div>
+
+    <script>
+        /* --- APP.JS --- */
+        // Note: Logic remains exactly the same, only UI structure and classes updated in HTML/CSS
+
+        // --- 1. CONFIG & STATE ---
+        const DEFAULT_SETTINGS = {
+            totalSlots: 50,
+            gracePeriod: 10, // minutes
+            rateFirstHour: 5000,
+            rateNextHour: 3000,
+            maxFee: 25000
+        };
+
+        const SEED_DATA = [
+            { id: 'SP-20231026-001', plate: 'B 1234 ABC', type: 'Mobil', timeIn: Date.now() - 7400000, timeOut: null, cost: 0, status: 'IN', officerIn: 'Petugas Masuk' },
+            { id: 'SP-20231026-002', plate: 'D 5678 XY', type: 'Motor', timeIn: Date.now() - 3600000, timeOut: Date.now() - 100000, cost: 5000, status: 'OUT', officerIn: 'Petugas Masuk', officerOut: 'Petugas Keluar' },
+            { id: 'SP-20231026-003', plate: 'F 9999 GG', type: 'Mobil', timeIn: Date.now() - 12000000, timeOut: null, cost: 0, status: 'IN', officerIn: 'Petugas Masuk' },
+            // Add some seed data for charts
+            { id: 'SP-20231025-001', plate: 'B 2222 ZZ', type: 'Mobil', timeIn: Date.now() - 90000000, timeOut: Date.now() - 86400000, cost: 15000, status: 'OUT', officerIn: 'Petugas Masuk', officerOut: 'Petugas Keluar' },
+            { id: 'SP-20231025-002', plate: 'D 3333 YY', type: 'Motor', timeIn: Date.now() - 92000000, timeOut: Date.now() - 88000000, cost: 5000, status: 'OUT', officerIn: 'Petugas Masuk', officerOut: 'Petugas Keluar' }
+        ];
+
+        let currentUserRole = null;
+        let currentStream = null;
+        let revenueChartInstance = null; // Global variable for chart instance
+
+        // --- 2. LOCAL STORAGE WRAPPER ---
+        const Storage = {
+            getSettings: () => {
+                return JSON.parse(localStorage.getItem('sp_settings')) || DEFAULT_SETTINGS;
+            },
+            saveSettings: (settings) => {
+                localStorage.setItem('sp_settings', JSON.stringify(settings));
+            },
+            getTransactions: () => {
+                const data = JSON.parse(localStorage.getItem('sp_transactions'));
+                return data || SEED_DATA;
+            },
+            saveTransactions: (data) => {
+                localStorage.setItem('sp_transactions', JSON.stringify(data));
+            },
+            init: () => {
+                if(!localStorage.getItem('sp_transactions')) {
+                    localStorage.setItem('sp_transactions', JSON.stringify(SEED_DATA));
+                }
+                if(!localStorage.getItem('sp_settings')) {
+                    localStorage.setItem('sp_settings', JSON.stringify(DEFAULT_SETTINGS));
+                }
+            }
+        };
+
+        // --- 3. CORE LOGIC ---
+        function calculateCost(timeIn, timeOut, settings) {
+            const diffMs = timeOut - timeIn;
+            const diffMins = Math.ceil(diffMs / 60000); 
+            
+            if (diffMins <= settings.gracePeriod) {
+                return { total: 0, durationMins: diffMins, durationHours: 0 };
+            }
+
+            const diffHours = Math.ceil(diffMins / 60);
+            let total = 0;
+
+            if (diffHours <= 1) {
+                total = settings.rateFirstHour;
+            } else {
+                total = settings.rateFirstHour + ((diffHours - 1) * settings.rateNextHour);
+            }
+
+            if (settings.maxFee > 0 && total > settings.maxFee) {
+                total = settings.maxFee;
+            }
+
+            return { total, durationMins: diffMins, durationHours: diffHours };
+        }
+
+        function getOccupiedCount() {
+            const trans = Storage.getTransactions();
+            return trans.filter(t => t.status === 'IN').length;
+        }
+
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(number);
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return '-';
+            const d = new Date(timestamp);
+            return d.toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function generateTicketID() {
+            const date = new Date();
+            const yyyy = date.getFullYear();
+            const mm = String(date.getMonth() + 1).padStart(2, '0');
+            const dd = String(date.getDate()).padStart(2, '0');
+            const random = Math.floor(1000 + Math.random() * 9000);
+            return `SP-${yyyy}${mm}${dd}-${random}`;
+        }
+
+        function updateClock() {
+            const now = new Date();
+            const el = document.getElementById('clock-in');
+            if(el) el.innerText = now.toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'});
+        }
+        setInterval(updateClock, 1000);
+
+        // --- 4. UI MANAGERS ---
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const role = document.getElementById('role-select').value;
+            if (role) {
+                login(role);
+            }
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', logout);
+        document.getElementById('mobile-menu-toggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+
+        function login(role) {
+            currentUserRole = role;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('dashboard-container').classList.remove('hidden');
+            
+            const roleNames = {
+                'admin': 'Administrator',
+                'gate_in': 'Petugas Masuk',
+                'gate_out': 'Petugas Keluar'
+            };
+            document.getElementById('current-user-role').innerText = roleNames[role] || 'User';
+            
+            buildSidebar(role);
+            
+            if (role === 'admin') showView('view-admin');
+            else if (role === 'gate_in') showView('view-gate-in');
+            else if (role === 'gate_out') showView('view-gate-out');
+        }
+
+        function logout() {
+            stopCamera();
+            currentUserRole = null;
+            document.getElementById('dashboard-container').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('sidebar').classList.remove('open');
+        }
+
+        function buildSidebar(role) {
+            const menuContainer = document.querySelector('.sidebar-menu');
+            const label = '<div class="menu-label">Main Menu</div>';
+            menuContainer.innerHTML = label; 
+            
+            const menuItems = [];
+            
+            if (role === 'admin') {
+                menuItems.push({ id: 'view-admin', icon: 'fa-chart-pie', label: 'Dashboard' });
+                menuItems.push({ id: 'view-history', icon: 'fa-table', label: 'Riwayat & Laporan' });
+            } else if (role === 'gate_in') {
+                menuItems.push({ id: 'view-gate-in', icon: 'fa-ticket', label: 'Cetak Tiket' });
+                menuItems.push({ id: 'view-history', icon: 'fa-clock', label: 'Cek Slot' }); 
+            } else if (role === 'gate_out') {
+                menuItems.push({ id: 'view-gate-out', icon: 'fa-cash-register', label: 'Pembayaran' });
+                menuItems.push({ id: 'view-history', icon: 'fa-list', label: 'Daftar Transaksi' });
+            }
+
+            menuItems.forEach(item => {
+                const a = document.createElement('a');
+                a.className = 'menu-item';
+                a.innerHTML = `<i class="fa-solid ${item.icon}"></i> ${item.label}`;
+                a.onclick = () => showView(item.id);
+                menuContainer.appendChild(a);
+            });
+        }
+
+        function showView(viewId) {
+            stopCamera();
+
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(viewId).classList.remove('hidden');
+            
+            document.querySelectorAll('.menu-item').forEach(el => {
+                el.classList.remove('active');
+                if(el.getAttribute('onclick').includes(viewId)) {
+                    el.classList.add('active');
+                }
+            });
+
+            if (viewId === 'view-admin') loadAdminDashboard();
+            if (viewId === 'view-gate-in') {
+                loadGateIn();
+                startCamera('camera-in');
+            }
+            if (viewId === 'view-gate-out') {
+                resetGateOut();
+                startCamera('camera-out'); 
+            }
+            if (viewId === 'view-history') renderHistory();
+
+            document.getElementById('sidebar').classList.remove('open');
+        }
+
+        // --- CAMERA LOGIC ---
+        async function startCamera(elementId) {
+            const videoEl = document.getElementById(elementId);
+            if (!videoEl) return;
+
+            // Try to get real camera first
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                    currentStream = stream;
+                    videoEl.srcObject = stream;
+                } catch (err) {
+                    console.error("Camera Error:", err);
+                    showToast("Kamera tidak tersedia (Mode Simulasi Aktif)", "warning");
+                    // Fallback visual
+                    videoEl.poster = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 800 600'%3E%3Crect fill='%23333' width='800' height='600'/%3E%3Ctext x='50%25' y='50%25' fill='white' font-family='sans-serif' font-size='30' text-anchor='middle' dy='.3em'%3ECamera Simulation Mode%3C/text%3E%3C/svg%3E";
+                }
+            } else {
+                showToast("Browser tidak mendukung kamera (Mode Simulasi)", "error");
+            }
+        }
+
+        function stopCamera() {
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+        }
+
+        // --- DETECTION SIMULATION ---
+        function simulateDetection(type) {
+            // Visual feedback
+            const wrapper = type === 'in' ? document.getElementById('camera-in').parentNode : document.getElementById('camera-out').parentNode;
+            wrapper.classList.add('scan-success-flash');
+            setTimeout(() => wrapper.classList.remove('scan-success-flash'), 500);
+
+            // Simulate delay
+            const randomPlate = ['B 1234 ABC', 'D 5555 XYZ', 'F 8888 GH', 'AB 1234 CD', 'H 9999 JK'];
+            const detected = randomPlate[Math.floor(Math.random() * randomPlate.length)];
+
+            if (type === 'in') {
+                document.getElementById('in-plate').value = detected;
+                showToast(`Plat Terdeteksi: ${detected}`, 'success');
+            } else {
+                // For Gate Out, try to find an active transaction or just fill search
+                const activeTx = Storage.getTransactions().find(t => t.status === 'IN');
+                const plateToUse = activeTx ? activeTx.plate : detected;
+                
+                document.getElementById('out-search-input').value = plateToUse;
+                document.getElementById('btn-search').click(); // Auto click search
+                showToast(`Plat Terdeteksi: ${plateToUse}`, 'success');
+            }
+        }
+
+        // --- 5. FEATURE IMPLEMENTATION ---
+
+        // ADMIN FEATURES
+        function loadAdminDashboard() {
+            const settings = Storage.getSettings();
+            const txs = Storage.getTransactions();
+            const occupied = txs.filter(t => t.status === 'IN').length;
+            
+            const startOfDay = new Date();
+            startOfDay.setHours(0,0,0,0);
+            
+            const inToday = txs.filter(t => t.timeIn >= startOfDay.getTime()).length;
+            const outToday = txs.filter(t => t.status === 'OUT' && t.timeOut >= startOfDay.getTime()).length;
+            const revenueToday = txs
+                .filter(t => t.status === 'OUT' && t.timeOut >= startOfDay.getTime())
+                .reduce((acc, curr) => acc + (curr.cost || 0), 0);
+
+            document.getElementById('stat-occupied').innerText = occupied;
+            document.getElementById('stat-total-slots').innerText = settings.totalSlots;
+            document.getElementById('stat-in-today').innerText = inToday;
+            document.getElementById('stat-out-today').innerText = outToday;
+            document.getElementById('stat-revenue').innerText = formatRupiah(revenueToday);
+
+            document.getElementById('set-total-slots').value = settings.totalSlots;
+            document.getElementById('set-grace-period').value = settings.gracePeriod;
+            document.getElementById('set-first-hour').value = settings.rateFirstHour;
+            document.getElementById('set-next-hour').value = settings.rateNextHour;
+            document.getElementById('set-max-fee').value = settings.maxFee;
+
+            // Load default chart (Daily)
+            updateChart('daily');
+        }
+
+        // --- STATS & CHARTS LOGIC ---
+        function updateChart(period, btnElement) {
+            // Update active button state
+            if (btnElement) {
+                document.querySelectorAll('.stats-btn').forEach(btn => btn.classList.remove('active'));
+                btnElement.classList.add('active');
+            }
+
+            const transactions = Storage.getTransactions().filter(t => t.status === 'OUT');
+            const now = new Date();
+            
+            let labels = [];
+            let dataRevenue = [];
+            let dataCount = [];
+            let totalPeriodRevenue = 0;
+            let totalPeriodCount = 0;
+
+            if (period === 'daily') {
+                // Last 7 days or Hours of Today? Let's do Hours of Today for "Daily" View
+                const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+                
+                // Initialize hours 0-23
+                for (let i = 0; i < 24; i++) {
+                    labels.push(`${i}:00`);
+                    dataRevenue.push(0);
+                    dataCount.push(0);
+                }
+
+                transactions.forEach(tx => {
+                    if (tx.timeOut >= startOfDay) {
+                        const hour = new Date(tx.timeOut).getHours();
+                        dataRevenue[hour] += (tx.cost || 0);
+                        dataCount[hour] += 1;
+                        totalPeriodRevenue += (tx.cost || 0);
+                        totalPeriodCount += 1;
+                    }
+                });
+
+            } else if (period === 'monthly') {
+                // Days of current month
+                const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+                const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+
+                for (let i = 1; i <= daysInMonth; i++) {
+                    labels.push(`${i}`);
+                    dataRevenue.push(0);
+                    dataCount.push(0);
+                }
+
+                transactions.forEach(tx => {
+                    if (tx.timeOut >= startOfMonth) {
+                        const date = new Date(tx.timeOut).getDate();
+                        dataRevenue[date - 1] += (tx.cost || 0);
+                        dataCount[date - 1] += 1;
+                        totalPeriodRevenue += (tx.cost || 0);
+                        totalPeriodCount += 1;
+                    }
+                });
+
+            } else if (period === 'yearly') {
+                // Months of current year
+                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+                const startOfYear = new Date(now.getFullYear(), 0, 1).getTime();
+
+                labels = months;
+                dataRevenue = new Array(12).fill(0);
+                dataCount = new Array(12).fill(0);
+
+                transactions.forEach(tx => {
+                    if (tx.timeOut >= startOfYear) {
+                        const month = new Date(tx.timeOut).getMonth();
+                        dataRevenue[month] += (tx.cost || 0);
+                        dataCount[month] += 1;
+                        totalPeriodRevenue += (tx.cost || 0);
+                        totalPeriodCount += 1;
+                    }
+                });
+            }
+
+            // Update Side Stats
+            document.getElementById('period-revenue').innerText = formatRupiah(totalPeriodRevenue);
+            document.getElementById('period-count').innerText = totalPeriodCount + " Unit";
+            const avg = totalPeriodCount > 0 ? totalPeriodRevenue / totalPeriodCount : 0;
+            document.getElementById('period-avg').innerText = formatRupiah(avg);
+
+            // Render Chart
+            renderChart(labels, dataRevenue, dataCount);
+        }
+
+        function renderChart(labels, revenueData, countData) {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            
+            if (revenueChartInstance) {
+                revenueChartInstance.destroy();
+            }
+
+            revenueChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Pendapatan (Rp)',
+                            data: revenueData,
+                            borderColor: '#10b981', // Emerald 500
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 2,
+                            yAxisID: 'y',
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: 'Jumlah Kendaraan',
+                            data: countData,
+                            borderColor: '#3b82f6', // Blue 500
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            yAxisID: 'y1',
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            grid: { color: '#f1f5f9' },
+                            ticks: { callback: function(value) { return 'Rp ' + value/1000 + 'k'; } }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            beginAtZero: true
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) { label += ': '; }
+                                    if (context.parsed.y !== null) {
+                                        if(context.datasetIndex === 0) {
+                                            label += new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(context.parsed.y);
+                                        } else {
+                                            label += context.parsed.y;
+                                        }
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        document.getElementById('settings-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newSettings = {
+                totalSlots: parseInt(document.getElementById('set-total-slots').value),
+                gracePeriod: parseInt(document.getElementById('set-grace-period').value),
+                rateFirstHour: parseInt(document.getElementById('set-first-hour').value),
+                rateNextHour: parseInt(document.getElementById('set-next-hour').value),
+                maxFee: parseInt(document.getElementById('set-max-fee').value)
+            };
+            Storage.saveSettings(newSettings);
+            showToast('Pengaturan berhasil disimpan', 'success');
+            loadAdminDashboard();
+        });
+
+        // GATE IN FEATURES
+        function loadGateIn() {
+            const settings = Storage.getSettings();
+            const occupied = getOccupiedCount();
+            const available = settings.totalSlots - occupied;
+            
+            document.getElementById('gate-in-available').innerText = available;
+            document.getElementById('in-plate').value = '';
+            
+            const btn = document.getElementById('btn-print-ticket');
+            if (available <= 0) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> PARKIR PENUH';
+                btn.classList.add('btn-danger');
+                btn.classList.remove('btn-primary');
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-print"></i> CETAK TIKET & BUKA GATE';
+                btn.classList.remove('btn-danger');
+                btn.classList.add('btn-primary');
+            }
+        }
+
+        document.getElementById('gate-in-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const plate = document.getElementById('in-plate').value.trim().toUpperCase();
+            const type = document.getElementById('in-type').value;
+            const settings = Storage.getSettings();
+            const officerName = document.getElementById('current-user-role').innerText;
+
+            if (getOccupiedCount() >= settings.totalSlots) {
+                showToast('Parkir Penuh!', 'error');
+                return;
+            }
+
+            const ticket = {
+                id: generateTicketID(),
+                plate: plate,
+                type: type,
+                timeIn: Date.now(),
+                timeOut: null,
+                cost: 0,
+                status: 'IN',
+                officerIn: officerName // Simpan nama petugas
+            };
+
+            const txs = Storage.getTransactions();
+            txs.push(ticket);
+            Storage.saveTransactions(txs);
+
+            showToast('Tiket berhasil dibuat', 'success');
+            loadGateIn(); 
+
+            // Show Ticket Modal
+            const modalContent = `
+                <div style="text-align: center;">
+                    <div style="font-weight: bold; margin-bottom: 1rem; border-bottom: 2px dashed #000; padding-bottom: 10px;">
+                        NEXUS PARKING
+                    </div>
+                    <p class="text-sm text-muted">${new Date().toLocaleString('id-ID')}</p>
+                    <h1 style="font-size: 2.5rem; margin: 10px 0; font-weight: 800;">${ticket.plate}</h1>
+                    <div style="background: #f1f5f9; padding: 5px; border-radius: 4px; display: inline-block;">
+                        <small>ID: ${ticket.id}</small>
+                    </div>
+                    
+                    <!-- QR Container -->
+                    <div id="qrcode"></div>
+
+                    <p class="text-xs text-muted mt-2">Petugas: ${ticket.officerIn}</p>
+                    <p class="text-xs text-muted">Simpan tiket ini. Denda tiket hilang Rp 50.000</p>
+                    
+                    <button class="btn btn-primary mt-4 no-print w-full" onclick="window.print()">
+                        <i class="fa-solid fa-file-pdf"></i> CETAK STRUK
+                    </button>
+                </div>
+            `;
+            openModal(modalContent);
+
+            setTimeout(() => {
+                const qrContainer = document.getElementById("qrcode");
+                if (qrContainer) {
+                    qrContainer.innerHTML = ""; 
+                    new QRCode(qrContainer, {
+                        text: ticket.id,
+                        width: 128,
+                        height: 128,
+                        colorDark : "#000000",
+                        colorLight : "#ffffff",
+                        correctLevel : QRCode.CorrectLevel.H
+                    });
+                }
+            }, 100);
+        });
+
+        // GATE OUT FEATURES
+        let currentCheckoutTx = null;
+
+        function resetGateOut() {
+            document.getElementById('out-result-panel').classList.add('hidden');
+            document.getElementById('out-search-input').value = '';
+            currentCheckoutTx = null;
+        }
+
+        document.getElementById('btn-search').addEventListener('click', () => {
+            const query = document.getElementById('out-search-input').value.trim().toUpperCase();
+            if (!query) return;
+
+            const txs = Storage.getTransactions();
+            const found = txs.find(t => t.status === 'IN' && (t.plate === query || t.id === query));
+
+            if (found) {
+                currentCheckoutTx = found;
+                renderCheckoutPreview(found);
+            } else {
+                showToast('Data tidak ditemukan atau sudah keluar', 'error');
+                resetGateOut();
+            }
+        });
+
+        function renderCheckoutPreview(tx) {
+            const settings = Storage.getSettings();
+            const now = Date.now();
+            const result = calculateCost(tx.timeIn, now, settings);
+            
+            document.getElementById('out-ticket-id').innerText = tx.id;
+            document.getElementById('out-plate').innerText = tx.plate;
+            document.getElementById('out-time-in').innerText = formatDate(tx.timeIn);
+            document.getElementById('out-time-out').innerText = formatDate(now);
+            
+            const hours = Math.floor(result.durationMins / 60);
+            const mins = result.durationMins % 60;
+            document.getElementById('out-duration').innerText = `${hours} Jam ${mins} Menit`;
+            
+            // Hidden cost for logic, Visible for user
+            document.getElementById('out-cost-base').innerText = result.total;
+            document.getElementById('out-total').innerText = formatRupiah(result.total);
+
+            document.getElementById('out-result-panel').classList.remove('hidden');
+            
+            tx.tempCost = result.total;
+        }
+
+        document.getElementById('btn-process-checkout').addEventListener('click', () => {
+            if (!currentCheckoutTx) return;
+
+            if (confirm(`Konfirmasi pembayaran sebesar ${formatRupiah(currentCheckoutTx.tempCost)}?`)) {
+                const txs = Storage.getTransactions();
+                const index = txs.findIndex(t => t.id === currentCheckoutTx.id);
+                const officerName = document.getElementById('current-user-role').innerText;
+                
+                if (index !== -1) {
+                    txs[index].status = 'OUT';
+                    txs[index].timeOut = Date.now();
+                    txs[index].cost = currentCheckoutTx.tempCost;
+                    txs[index].officerOut = officerName; // Simpan petugas keluar
+                    
+                    Storage.saveTransactions(txs);
+                    showToast('Transaksi Berhasil! Gate Terbuka.', 'success');
+                    resetGateOut();
+                }
+            }
+        });
+
+        // HISTORY FEATURES
+        function renderHistory() {
+            const txs = Storage.getTransactions().sort((a, b) => b.timeIn - a.timeIn);
+            const tbody = document.getElementById('history-table-body');
+            const search = document.getElementById('history-search').value.toUpperCase();
+            const filter = document.getElementById('history-filter').value;
+            
+            tbody.innerHTML = '';
+            let hasData = false;
+
+            txs.forEach(tx => {
+                if (search && !tx.plate.includes(search) && !tx.id.includes(search)) return;
+                if (filter !== 'all' && tx.status !== filter) return;
+
+                hasData = true;
+                const tr = document.createElement('tr');
+                
+                let durationStr = '-';
+                if (tx.timeOut) {
+                    const diff = Math.ceil((tx.timeOut - tx.timeIn) / 60000);
+                    const h = Math.floor(diff/60);
+                    const m = diff%60;
+                    durationStr = `${h}j ${m}m`;
+                }
+
+                const actionBtns = `
+                    <div class="flex gap-2">
+                        <button class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="printTicket('${tx.id}')" title="Cetak Tiket Masuk">
+                            <i class="fa-solid fa-ticket"></i>
+                        </button>
+                        ${tx.status === 'OUT' ? 
+                        `<button class="btn btn-outline" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;" onclick="printInvoice('${tx.id}')" title="Cetak Struk Pembayaran">
+                            <i class="fa-solid fa-receipt"></i>
+                        </button>` : ''}
+                    </div>
+                `;
+
+                tr.innerHTML = `
+                    <td class="font-bold text-xs font-mono text-muted">${tx.id}</td>
+                    <td><div style="font-weight: 700;">${tx.plate}</div></td>
+                    <td>${tx.type}</td>
+                    <td class="text-xs text-muted">${formatDate(tx.timeIn)}</td>
+                    <td class="text-xs text-muted">${formatDate(tx.timeOut)}</td>
+                    <td class="text-xs">${durationStr}</td>
+                    <td class="font-bold text-primary">${formatRupiah(tx.cost)}</td>
+                    <td><span class="badge ${tx.status === 'IN' ? 'badge-in' : 'badge-out'}">${tx.status}</span></td>
+                    <td>${actionBtns}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('history-empty').style.display = hasData ? 'none' : 'block';
+        }
+
+        function printTicket(id) {
+            const tx = Storage.getTransactions().find(t => t.id === id);
+            if(!tx) return;
+
+            const modalContent = `
+                <div style="text-align: center;">
+                    <div style="font-weight: bold; margin-bottom: 1rem; border-bottom: 2px dashed #000; padding-bottom: 10px;">
+                        NEXUS PARKING
+                    </div>
+                    <p class="text-sm text-muted">${new Date(tx.timeIn).toLocaleString('id-ID')}</p>
+                    <h1 style="font-size: 2.5rem; margin: 10px 0; font-weight: 800;">${tx.plate}</h1>
+                    <div style="background: #f1f5f9; padding: 5px; border-radius: 4px; display: inline-block;">
+                        <small>ID: ${tx.id}</small>
+                    </div>
+                    
+                    <div id="qrcode-history" style="display: flex; justify-content: center; margin: 1.5rem auto; padding: 10px; background: white; border: 1px solid var(--border); border-radius: 8px; width: fit-content;"></div>
+
+                    <p class="text-xs text-muted mt-2">Petugas: ${tx.officerIn || 'System'}</p>
+                    <p class="text-xs text-muted">Salinan Tiket Masuk</p>
+                    
+                    <button class="btn btn-primary mt-4 no-print w-full" onclick="window.print()">
+                        <i class="fa-solid fa-print"></i> CETAK
+                    </button>
+                </div>
+            `;
+            openModal(modalContent);
+
+            setTimeout(() => {
+                const qrEl = document.getElementById("qrcode-history");
+                if(qrEl) {
+                    qrEl.innerHTML = "";
+                    new QRCode(qrEl, {
+                        text: tx.id,
+                        width: 128,
+                        height: 128,
+                        colorDark : "#000000",
+                        colorLight : "#ffffff",
+                        correctLevel : QRCode.CorrectLevel.H
+                    });
+                }
+            }, 100);
+        }
+
+        function printInvoice(id) {
+            const tx = Storage.getTransactions().find(t => t.id === id);
+            if(!tx || tx.status !== 'OUT') return;
+
+            const diff = Math.ceil((tx.timeOut - tx.timeIn) / 60000);
+            const h = Math.floor(diff/60);
+            const m = diff%60;
+            const durationStr = `${h} Jam ${m} Menit`;
+            
+            // Gunakan petugas yang checkout atau petugas saat ini jika data lama
+            const officerName = tx.officerOut || document.getElementById('current-user-role').innerText;
+
+            const modalContent = `
+                <div style="text-align: center;">
+                    <div style="font-weight: bold; margin-bottom: 1rem; border-bottom: 2px dashed #000; padding-bottom: 10px;">
+                        NEXUS PARKING
+                    </div>
+                    <h2 style="margin: 10px 0; font-weight: 800; font-size: 2rem;">${tx.plate}</h2>
+                    <p class="text-sm text-muted">ID: ${tx.id}</p>
+                    
+                    <div style="text-align: left; margin: 20px 0; font-size: 0.9rem; padding: 1rem; background: #f8fafc; border-radius: 8px;">
+                        <div class="flex justify-between mb-2">
+                            <span class="text-muted">Masuk</span>
+                            <span class="font-mono">${new Date(tx.timeIn).toLocaleString('id-ID')}</span>
+                        </div>
+                        <div class="flex justify-between mb-2">
+                            <span class="text-muted">Keluar</span>
+                            <span class="font-mono">${new Date(tx.timeOut).toLocaleString('id-ID')}</span>
+                        </div>
+                        <div class="flex justify-between mb-2 border-b pb-2" style="border-color: #e2e8f0;">
+                            <span class="text-muted">Durasi</span>
+                            <span class="font-bold">${durationStr}</span>
+                        </div>
+                        <div class="flex justify-between font-bold text-lg mt-2 text-primary">
+                            <span>TOTAL</span>
+                            <span>${formatRupiah(tx.cost)}</span>
+                        </div>
+                    </div>
+
+                    <p class="text-xs text-muted mt-2">Petugas: ${officerName}</p>
+                    <p class="text-xs text-muted">Terima Kasih atas Kunjungan Anda</p>
+                    
+                    <button class="btn btn-primary mt-4 no-print w-full" onclick="window.print()">
+                        <i class="fa-solid fa-print"></i> CETAK STRUK
+                    </button>
+                </div>
+            `;
+            openModal(modalContent);
+        }
+
+        // --- 6. UTILITIES ---
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<div class="flex items-center gap-2"><i class="fa-solid ${type === 'success' ? 'fa-check-circle' : 'fa-circle-exclamation'}"></i><span>${msg}</span></div>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        function openModal(content) {
+            document.getElementById('modal-content').innerHTML = content;
+            document.getElementById('modal-overlay').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').style.display = 'none';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            Storage.init();
+        });
+
+    </script>
+</body>
+</html>
